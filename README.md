@@ -3,12 +3,20 @@
 > Build a LINE bot for anything — customer support, booking, reminders, coaching check-ins, internal tools, notifications. Covers credential setup, webhook signature verification, push dedup, and the one decision that matters most: whether your bot needs an LLM at all.
 
 這是一個 Claude Code 教學型 skill:裝了之後直接跟 Claude 說你想做什麼樣的
-LINE bot,它會照 SOP 一步步帶你建起來 —— **包含開瀏覽器陪你把 channel
+LINE bot,它會照 SOP 一步步帶你建起來 —— **包含接上瀏覽器陪你把 channel
 token 申請下來**,那是多數人卡住的地方。
+
+開場長這樣,不會先丟一堆架構圖給你:
+
+> 你好,我是 coolkid,接下來我會一步一步帶你做出你的第一個 LINE 機器人。
+> ……我們先從最有用的一題開始:這個 bot 最先要替誰完成什麼工作?
+
+之後每一輪只推進**一個概念、一個檢查、一個動作**,不會一次把 webhook、驗簽、
+資料庫、outbox 全倒給你。
 
 ## 用途你自己決定
 
-這份骨架不預設你要做什麼。skill 的第一步就是問你要做哪一種:
+這份骨架不預設你要做什麼。你講得出用途就直接往下走,講不出來時它會給例子:
 
 | 型態 | bot 做什麼 | 要不要 LLM |
 |---|---|---|
@@ -49,8 +57,23 @@ skill 會先帶你做這個判斷,因為**接錯邊會浪費最多時間**:
 
 ## 開工前你要先有的東西
 
-**channel token 不用自己研究怎麼申請。** skill 的第 0.5 步會讓 AI 開瀏覽器
-陪你走到拿到為止,你只負責打帳密、按送出。
+**channel token 不用自己研究怎麼申請。** 進 LINE Developers Console 之前,
+skill 會先確認 AI 有沒有瀏覽器能力,有的話一頁一頁陪你走到拿到為止,
+你只負責打帳密、按送出。
+
+AI 沒有瀏覽器能力時**不會叫你自己想辦法**,它會依自己是哪個工具給你安裝方式:
+
+| 你在用 | 怎麼接 |
+|---|---|
+| Claude Code(想沿用你已登入的 Chrome) | 裝 [Claude 瀏覽器擴充](https://chromewebstore.google.com/detail/claude/fcoeoabgfenejglbffodgkkbkcdhcgfn),步驟見 [官方說明](https://support.claude.com/en/articles/12012173-getting-started-with-claude-for-chrome) |
+| Claude Code(想另開乾淨瀏覽器) | `claude mcp add playwright npx @playwright/mcp@latest` |
+| Codex CLI | `codex mcp add playwright -- npx @playwright/mcp@latest` |
+| 其他支援 MCP 的工具 | 依它的設定檔加入 [Playwright MCP](https://github.com/microsoft/playwright-mcp) |
+
+兩條路都是透過 MCP 到 AI 手上,差別在**接哪個瀏覽器**:擴充接管你現在已登入
+的 Chrome(免重登,但同一個 Chrome 的其他分頁也在它視野內);Playwright MCP
+另開一個乾淨的(要重登一次,但看不到你其他東西)。都不想裝就走一次一步的
+口述模式,一樣做得完。
 
 | 要準備的 | 說明 |
 |---|---|
@@ -70,6 +93,17 @@ skill 會先帶你做這個判斷,因為**接錯邊會浪費最多時間**:
 - **派送端點裸奔**:cron 打的端點一定要驗 secret header
 - **webhook 不驗簽**:等於任何人都能冒充使用者對你的 bot 說話
 - **使用者不會用 bot**:不解釋,直接示範一次讓他看
+
+## 硬性 gate(skill 內建,語氣再親切也不會放水)
+
+1. **第一版先接假的 LINE adapter 把整條流程跑通**,不呼叫 LINE、不建公開資源。
+   沒有你的批准,只能說「完成至 dry-run」,不能講成做完了
+2. 要開公開 endpoint、建 channel 或雲端資源、可能計費之前,會先把 provider、
+   方案、網址、會經手哪些資料攤開給你看,再問你要不要
+3. 對真實帳號的 smoke **只送一次**,而且只算你批准的那一次
+4. webhook 驗簽不是選配;逐收件人的送達狀態要分開記,不會用「整批重送」
+   蓋掉單一收件人失敗
+5. 不從記憶編造平台 UI、SDK、訊息格式或額度 —— 不確定就當場查官方文件
 
 ## 原作者實跑過的版本
 
